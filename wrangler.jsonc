@@ -1,0 +1,8 @@
+{
+  // Cloudflare: statik site — dist klasörü olduğu gibi yayınlanır, sunucu kodu yok
+  "name": "leya-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
