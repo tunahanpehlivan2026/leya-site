@@ -1,7 +1,8 @@
 ---
 title: "Eller"
 image: ../../assets/eserler/eller.jpg
-technique: "Tuval üzerine akrilik"
+technique: "Akrilik"
+material: "Tuval"
 order: 7
 sold: false
 ---

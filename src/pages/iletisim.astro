@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+
+const igUrl = `https://instagram.com/${site.instagram}`;
+const telHref = `tel:${site.phone.replace(/\s/g, '')}`;
+const hasWa = site.whatsapp && !site.whatsapp.includes('X');
+const rows = [
+  { label: 'Telefon', text: site.phone, href: telHref },
+  hasWa ? { label: 'WhatsApp', text: 'Mesaj gönder', href: `https://wa.me/${site.whatsapp}`, ext: true } : null,
+  { label: 'Instagram', text: `@${site.instagram}`, href: igUrl, ext: true },
+  site.email ? { label: 'E-posta', text: site.email, href: `mailto:${site.email}` } : null,
+].filter(Boolean) as { label: string; text: string; href: string; ext?: boolean }[];
+---
+
+<Base title="İletişim">
+  <section class="contact">
+    <h1>İletişim</h1>
+    <p class="lead">Eserler, fiyatlar ve sipariş üzerine çalışmalar için yazabilirsiniz.</p>
+    <ul>
+      {
+        rows.map((r) => (
+          <li>
+            <span class="label">{r.label}</span>
+            <a href={r.href} {...(r.ext ? { target: '_blank', rel: 'noopener' } : {})}>{r.text}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .contact { max-width: 620px; margin: 0 auto; text-align: center; }
+  h1 { text-transform: uppercase; font-weight: 500; font-size: clamp(24px, 3vw, 30px); letter-spacing: .1em; }
+  .lead { color: var(--muted); margin: 12px 0 32px; }
+  ul { list-style: none; text-align: left; border-top: 1px solid var(--line); }
+  li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 4px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .label { text-transform: uppercase; font-size: 13px; letter-spacing: .12em; color: var(--muted); }
+  li a { font-size: 18px; text-decoration: none; white-space: nowrap; }
+  li a:hover { text-decoration: underline; }
+</style>

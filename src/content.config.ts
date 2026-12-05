@@ -11,7 +11,10 @@ const eserler = defineCollection({
       year: z.number().optional(),
       technique: z.string().optional(),
       size: z.string().optional(),
+      material: z.string().optional(),
+      description: z.string().optional(),
       order: z.number().default(100),
+      featured: z.boolean().default(false),
       sold: z.boolean().default(false),
     }),
 });

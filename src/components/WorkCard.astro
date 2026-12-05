@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+import { upperTr, type Work } from '../lib/works';
+interface Props { work: Work; eager?: boolean }
+const { work, eager = false } = Astro.props;
+---
+
+<a class="card" href={`/eser/${work.id}`} data-sold={work.data.sold ? 'true' : 'false'}>
+  <div class="frame">
+    <Image
+      src={work.data.image}
+      alt={work.data.title}
+      widths={[300, 500, 800]}
+      sizes="(max-width: 700px) 40vw, (max-width: 1000px) 28vw, 22vw"
+      loading={eager ? 'eager' : 'lazy'}
+    />
+  </div>
+  <p class="name">
+    {upperTr(work.data.title)}
+    {work.data.sold && <span class="sold">SATILDI</span>}
+  </p>
+</a>

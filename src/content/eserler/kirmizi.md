@@ -1,7 +1,9 @@
 ---
 title: "Kırmızı"
 image: ../../assets/eserler/kirmizi.jpg
-technique: "Tuval üzerine akrilik"
+technique: "Akrilik"
+material: "Tuval"
 order: 1
+featured: true
 sold: false
 ---

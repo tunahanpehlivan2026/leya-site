@@ -1,7 +1,9 @@
 ---
 title: "It's Okay"
 image: ../../assets/eserler/yarim-yuz.jpg
-technique: "Tuval üzerine akrilik"
+technique: "Akrilik"
+material: "Tuval"
 order: 6
+featured: true
 sold: false
 ---

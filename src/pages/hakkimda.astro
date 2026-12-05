@@ -1,0 +1,31 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { getWorks } from '../lib/works';
+import site from '../data/site.json';
+
+const works = await getWorks();
+const pic = works.find((w) => w.data.featured) ?? works[0];
+---
+
+<Base title="Hakkımda">
+  <section class="about">
+    <div class="pic">
+      <Image src={pic.data.image} alt={pic.data.title} widths={[400, 700]} sizes="(max-width: 800px) 80vw, 36vw" />
+    </div>
+    <div class="text">
+      <h1>{site.name}</h1>
+      <p>{site.about}</p>
+      <a class="btn" href="/iletisim">İletişime geç</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 72px); align-items: center; max-width: 1040px; margin: 0 auto; }
+  @media (max-width: 800px) { .about { grid-template-columns: minmax(0, 1fr); } }
+  .pic { background: var(--tile); padding: clamp(24px, 5vw, 52px); display: grid; place-items: center; }
+  .pic img { box-shadow: 0 2px 4px rgba(0,0,0,.12), 0 16px 30px -12px rgba(0,0,0,.35); max-height: 62vh; width: auto; }
+  h1 { font-family: var(--sign); font-weight: 400; font-size: clamp(64px, 8vw, 96px); line-height: 1; transform: rotate(-3deg); margin-bottom: 18px; }
+  .text p { font-size: 18px; color: #444; max-width: 52ch; margin-bottom: 28px; }
+</style>

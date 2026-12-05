@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import WorkCard from '../components/WorkCard.astro';
+import { getWorks } from '../lib/works';
+
+const works = await getWorks();
+const hasSold = works.some((w) => w.data.sold);
+---
+
+<Base title="Eserler">
+  <div class="filters" role="group" aria-label="Eserleri filtrele">
+    <button class="chip active" data-filter="all" aria-pressed="true">Hepsi</button>
+    <button class="chip" data-filter="available" aria-pressed="false">Satışta</button>
+    {hasSold && <button class="chip" data-filter="sold" aria-pressed="false">Satılanlar</button>}
+  </div>
+
+  <div class="grid" id="works">
+    {works.map((w, i) => <WorkCard work={w} eager={i < 4} />)}
+  </div>
+  <p class="empty" hidden>Bu filtrede eser yok.</p>
+</Base>
+
+<style>
+  .filters { display: flex; justify-content: center; gap: 10px; margin-bottom: clamp(20px, 3vw, 32px); }
+  .chip {
+    font: 400 14px var(--sans); color: var(--muted); background: none; cursor: pointer;
+    border: 1px solid transparent; border-radius: 999px; padding: 8px 18px; min-height: 40px;
+  }
+  .chip:hover { color: var(--ink); }
+  .chip.active { color: var(--ink); border-color: #bdb9b2; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+</style>
+
+<script>
+  {
+    const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
+    const cards = document.querySelectorAll<HTMLElement>('#works .card');
+    const empty = document.querySelector<HTMLElement>('.empty')!;
+    chips.forEach((c) =>
+      c.addEventListener('click', () => {
+        const f = c.dataset.filter;
+        chips.forEach((x) => {
+          x.classList.toggle('active', x === c);
+          x.setAttribute('aria-pressed', String(x === c));
+        });
+        let n = 0;
+        cards.forEach((card) => {
+          const sold = card.dataset.sold === 'true';
+          const show = f === 'all' || (f === 'available' && !sold) || (f === 'sold' && sold);
+          card.hidden = !show;
+          if (show) n++;
+        });
+        empty.hidden = n > 0;
+      }),
+    );
+  }
+</script>

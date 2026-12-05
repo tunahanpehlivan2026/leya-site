@@ -16,8 +16,11 @@ content:
       - { name: title, label: Eser adı, type: string, required: true }
       - { name: image, label: Görsel, type: image, required: true }
       - { name: year, label: Yıl, type: number }
-      - { name: technique, label: Teknik, type: string, default: "Tuval üzerine akrilik" }
+      - { name: technique, label: Teknik, type: string, default: "Akrilik" }
       - { name: size, label: Boyut (ör. 50x70 cm), type: string }
+      - { name: material, label: Malzeme, type: string, default: "Tuval" }
+      - { name: description, label: Kısa açıklama, type: text }
+      - { name: featured, label: Ana sayfada göster, type: boolean, default: false }
       - { name: order, label: Sıra (küçük olan önce), type: number, default: 100 }
       - { name: sold, label: Satıldı, type: boolean, default: false }
 

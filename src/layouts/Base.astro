@@ -1,0 +1,68 @@
+---
+import '@fontsource/herr-von-muellerhoff/400.css';
+import '@fontsource/inter/300.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '../styles/global.css';
+import site from '../data/site.json';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = site.tagline } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} — Resimler`;
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const nav = [
+  { href: '/', label: 'Ana Sayfa', match: (p: string) => p === '/' },
+  { href: '/eserler', label: 'Eserler', match: (p: string) => p.startsWith('/eser') },
+  { href: '/hakkimda', label: 'Hakkımda', match: (p: string) => p === '/hakkimda' },
+  { href: '/iletisim', label: 'İletişim', match: (p: string) => p === '/iletisim' },
+];
+const igUrl = `https://instagram.com/${site.instagram}`;
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text x='4' y='26' font-size='26' font-family='serif' font-style='italic'>L</text></svg>" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="masthead">
+        <a href="/" class="signature" aria-label={`${site.name} — ana sayfa`}>{site.name}</a>
+        <hr />
+        <nav aria-label="Ana menü">
+          {
+            nav.map((n) => (
+              <a href={n.href} class:list={{ active: n.match(path) }} aria-current={n.match(path) ? 'page' : undefined}>
+                {n.label}
+              </a>
+            ))
+          }
+        </nav>
+      </header>
+
+      <main>
+        <slot />
+      </main>
+
+      <footer class="footer">
+        <a href="/" class="signature small">{site.name}</a>
+        {site.email && <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>}
+        <a class="ig" href={igUrl} target="_blank" rel="noopener" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle></svg>
+        </a>
+        <p class="copy">© {year} {site.name}. Tüm hakları saklıdır.</p>
+      </footer>
+    </div>
+  </body>
+</html>

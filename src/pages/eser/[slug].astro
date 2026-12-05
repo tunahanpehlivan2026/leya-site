@@ -1,0 +1,107 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { getWorks, upperTr } from '../../lib/works';
+import site from '../../data/site.json';
+
+export async function getStaticPaths() {
+  const works = await getWorks();
+  return works.map((work, i) => ({
+    params: { slug: work.id },
+    props: { work, prev: works[(i - 1 + works.length) % works.length], next: works[(i + 1) % works.length] },
+  }));
+}
+
+const { work, prev, next } = Astro.props;
+const d = work.data;
+const big = await getImage({ src: d.image, width: 2000, format: 'webp' });
+
+const rows = [
+  ['Teknik', d.technique],
+  ['Boyut', d.size],
+  ['Malzeme', d.material],
+  ['Yıl', d.year],
+].filter(([, v]) => v);
+
+const msg = encodeURIComponent(`Merhaba, "${d.title}" eseri hakkında bilgi almak istiyorum.`);
+const waUrl = site.whatsapp && !site.whatsapp.includes('X') ? `https://wa.me/${site.whatsapp}?text=${msg}` : null;
+const igUrl = `https://instagram.com/${site.instagram}`;
+---
+
+<Base title={d.title} description={`${d.title} — ${[d.technique, d.size].filter(Boolean).join(', ')}`}>
+  <article class="work">
+    <button class="zoom" aria-label="Büyüt">
+      <Image src={d.image} alt={d.title} widths={[500, 900, 1300]} sizes="(max-width: 800px) 92vw, 46vw" loading="eager" />
+    </button>
+
+    <div class="info">
+      <h1>{upperTr(d.title)}</h1>
+      {d.sold && <p class="sold">Satıldı</p>}
+      <dl>
+        {
+          rows.map(([k, v]) => (
+            <div>
+              <dt>{k}:</dt>
+              <dd>{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      {d.description && <p class="desc">{d.description}</p>}
+
+      <div class="cta">
+        {
+          waUrl ? (
+            <a class="btn dark" href={waUrl} target="_blank" rel="noopener">Bu eser hakkında bilgi al</a>
+          ) : (
+            <a class="btn dark" href={igUrl} target="_blank" rel="noopener">Bu eser hakkında bilgi al</a>
+          )
+        }
+        <a class="btn" href="/eserler">Tüm eserler</a>
+      </div>
+
+      <nav class="pager" aria-label="Diğer eserler">
+        <a href={`/eser/${prev.id}`}>← {prev.data.title}</a>
+        <a href={`/eser/${next.id}`}>{next.data.title} →</a>
+      </nav>
+    </div>
+  </article>
+
+  <dialog id="viewer" aria-label={d.title}>
+    <img src={big.src} alt={d.title} loading="lazy" />
+    <button class="close" aria-label="Kapat">✕</button>
+  </dialog>
+</Base>
+
+<style>
+  .work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: start; max-width: 1080px; margin: 0 auto; }
+  @media (max-width: 800px) { .work { grid-template-columns: minmax(0, 1fr); } }
+  .zoom { border: 0; padding: clamp(20px, 4vw, 44px); background: var(--tile); cursor: zoom-in; display: grid; place-items: center; }
+  .zoom img { max-height: 72vh; width: auto; box-shadow: 0 2px 4px rgba(0,0,0,.12), 0 18px 34px -14px rgba(0,0,0,.4); }
+  .info { padding-top: clamp(0px, 4vw, 48px); }
+  h1 { font-weight: 500; font-size: clamp(26px, 3vw, 34px); letter-spacing: .02em; line-height: 1.1; }
+  .sold { display: inline-block; margin-top: 10px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #a0522d; border: 1px solid currentColor; padding: 2px 8px; }
+  dl { margin-top: 22px; display: grid; gap: 8px; }
+  dl div { display: flex; gap: 6px; font-size: 15px; color: #555; }
+  dt { color: var(--muted); }
+  .desc { margin-top: 20px; color: #444; max-width: 46ch; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; }
+  .pager a { color: var(--muted); text-decoration: none; }
+  .pager a:hover { color: var(--ink); }
+
+  #viewer { border: 0; padding: 0; width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh; background: #141210; }
+  #viewer[open] { display: grid; place-items: center; }
+  #viewer::backdrop { background: #141210; }
+  #viewer img { max-width: 94vw; max-height: 92vh; object-fit: contain; }
+  #viewer .close { position: absolute; top: 14px; right: 16px; width: 44px; height: 44px; border: 0; background: none; color: #fff; font-size: 22px; cursor: pointer; }
+</style>
+
+<script>
+  {
+    const dlg = document.getElementById('viewer') as HTMLDialogElement;
+    document.querySelector('.zoom')!.addEventListener('click', () => dlg.showModal());
+    dlg.querySelector('.close')!.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg || (e.target as HTMLElement).tagName === 'IMG') dlg.close(); });
+  }
+</script>

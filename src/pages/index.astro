@@ -1,179 +1,53 @@
 ---
-import '@fontsource/cormorant-garamond/400.css';
-import '@fontsource/cormorant-garamond/400-italic.css';
-import '@fontsource/cormorant-garamond/500-italic.css';
-import '@fontsource/manrope/400.css';
-import '@fontsource/manrope/600.css';
-import '../styles/global.css';
-import { getCollection } from 'astro:content';
-import { getImage, Image } from 'astro:assets';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import WorkCard from '../components/WorkCard.astro';
+import { getWorks } from '../lib/works';
 import site from '../data/site.json';
 
-const eserler = (await getCollection('eserler')).sort(
-  (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title, 'tr'),
-);
-
-// Lightbox için büyük boy görseller
-const items = await Promise.all(
-  eserler.map(async (e) => {
-    const big = await getImage({ src: e.data.image, width: 1800, format: 'webp' });
-    return { e, big: big.src };
-  }),
-);
-
-const meta = (d: (typeof eserler)[number]['data']) =>
-  [d.technique, d.size, d.year].filter(Boolean).join(' · ');
-
-const igUrl = `https://instagram.com/${site.instagram}`;
-const telHref = `tel:${site.phone.replace(/\s/g, '')}`;
-const year = new Date().getFullYear();
+const works = await getWorks();
+const featured = works.filter((w) => w.data.featured).slice(0, 4);
+const shown = featured.length ? featured : works.slice(0, 4);
+// Kapak görseli: en geniş (yatay) eser, yoksa ilk eser
+const hero = [...works].sort(
+  (a, b) => b.data.image.width / b.data.image.height - a.data.image.width / a.data.image.height,
+)[0];
 ---
 
-<!doctype html>
-<html lang="tr">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{site.name} — Resimler</title>
-    <meta name="description" content={site.tagline} />
-    <meta property="og:title" content={`${site.name} — Resimler`} />
-    <meta property="og:description" content={site.tagline} />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='12' fill='%23b4532a'/></svg>" />
-  </head>
-  <body>
-    <header class="top">
-      <a href="#" class="logo">{site.name}</a>
-      <nav>
-        <a href="#eserler">Eserler</a>
-        <a href="#hakkinda">Hakkında</a>
-        <a href="#iletisim">İletişim</a>
-      </nav>
-    </header>
+<Base>
+  <section class="hero">
+    <Image src={hero.data.image} alt={hero.data.title} widths={[800, 1400, 2000]} sizes="(max-width: 1360px) 92vw, 1240px" loading="eager" />
+    <div class="overlay">
+      <p>{site.tagline}</p>
+      <a class="btn" href="/eserler">Eserler</a>
+    </div>
+  </section>
 
-    <main>
-      <section class="hero">
-        <p class="eyebrow">Resim · Atölye</p>
-        <h1><em>{site.name}</em></h1>
-        <p class="tagline">{site.tagline}</p>
-      </section>
+  <h2 class="section-title">Seçilmiş Eserler</h2>
+  <div class="grid">
+    {shown.map((w, i) => <WorkCard work={w} eager={i < 4} />)}
+  </div>
+  <p class="more"><a class="btn" href="/eserler">Tüm eserleri gör</a></p>
 
-      <section id="eserler" class="gallery" aria-label="Eserler">
-        {
-          items.map(({ e, big }, i) => (
-            <figure class="work">
-              <button class="open" data-index={i} aria-label={`${e.data.title} — büyüt`}>
-                <Image
-                  src={e.data.image}
-                  alt={e.data.title}
-                  widths={[400, 700, 1000]}
-                  sizes="(max-width: 640px) 92vw, (max-width: 1100px) 45vw, 30vw"
-                  loading={i < 3 ? 'eager' : 'lazy'}
-                />
-              </button>
-              <figcaption>
-                <span class="title">{e.data.title}</span>
-                {meta(e.data) && <span class="meta">{meta(e.data)}</span>}
-                {e.data.sold && <span class="sold">Satıldı</span>}
-              </figcaption>
-              <template class="data" data-src={big} data-title={e.data.title} data-meta={meta(e.data)} />
-            </figure>
-          ))
-        }
-      </section>
+  <section class="intro">
+    <h2 class="section-title">Hakkımda</h2>
+    <p>{site.about}</p>
+    <a class="link" href="/hakkimda">Devamı →</a>
+  </section>
+</Base>
 
-      <section id="hakkinda" class="about">
-        <h2>Hakkında</h2>
-        <p>{site.about}</p>
-      </section>
-
-      <section id="iletisim" class="contact">
-        <h2>İletişim</h2>
-        <p class="lead">Eserler, fiyatlar ve sipariş için yazın.</p>
-        <ul>
-          <li>
-            <span class="label">Telefon</span>
-            <a href={telHref}>{site.phone}</a>
-          </li>
-          {
-            site.whatsapp && (
-              <li>
-                <span class="label">WhatsApp</span>
-                <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener">Mesaj gönder →</a>
-              </li>
-            )
-          }
-          <li>
-            <span class="label">Instagram</span>
-            <a href={igUrl} target="_blank" rel="noopener">@{site.instagram}</a>
-          </li>
-          {
-            site.email && (
-              <li>
-                <span class="label">E-posta</span>
-                <a href={`mailto:${site.email}`}>{site.email}</a>
-              </li>
-            )
-          }
-        </ul>
-      </section>
-    </main>
-
-    <footer>© {year} {site.name}</footer>
-
-    <dialog id="lightbox" aria-label="Eser görüntüleyici">
-      <button class="lb-close" aria-label="Kapat">✕</button>
-      <button class="lb-nav lb-prev" aria-label="Önceki">‹</button>
-      <figure>
-        <img alt="" />
-        <figcaption><span class="title"></span><span class="meta"></span></figcaption>
-      </figure>
-      <button class="lb-nav lb-next" aria-label="Sonraki">›</button>
-    </dialog>
-
-    <script>
-      const dlg = document.getElementById('lightbox') as HTMLDialogElement;
-      const img = dlg.querySelector('img')!;
-      const t = dlg.querySelector('.title')!;
-      const m = dlg.querySelector('.meta')!;
-      const data = [...document.querySelectorAll<HTMLTemplateElement>('template.data')].map((d) => d.dataset);
-      let cur = 0;
-
-      const show = (i: number) => {
-        cur = (i + data.length) % data.length;
-        const d = data[cur];
-        img.src = d.src!;
-        img.alt = d.title!;
-        t.textContent = d.title!;
-        m.textContent = d.meta || '';
-      };
-
-      document.querySelectorAll<HTMLButtonElement>('.open').forEach((b) =>
-        b.addEventListener('click', () => {
-          show(Number(b.dataset.index));
-          dlg.showModal();
-        }),
-      );
-      dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(cur - 1));
-      dlg.querySelector('.lb-next')!.addEventListener('click', () => show(cur + 1));
-      dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
-      dlg.addEventListener('click', (e) => {
-        if (e.target === dlg) dlg.close();
-      });
-      document.addEventListener('keydown', (e) => {
-        if (!dlg.open) return;
-        if (e.key === 'ArrowLeft') show(cur - 1);
-        if (e.key === 'ArrowRight') show(cur + 1);
-      });
-
-      // Telefonda kaydırarak geçiş
-      let x0: number | null = null;
-      dlg.addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
-      dlg.addEventListener('touchend', (e) => {
-        if (x0 === null) return;
-        const dx = e.changedTouches[0].clientX - x0;
-        if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
-        x0 = null;
-      });
-    </script>
-  </body>
-</html>
+<style>
+  .hero { position: relative; overflow: hidden; border-radius: 2px; }
+  .hero img { width: 100%; height: clamp(360px, 62vh, 620px); object-fit: cover; }
+  .overlay {
+    position: absolute; inset: auto 0 0 0; padding: clamp(28px, 5vw, 56px) 20px;
+    display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center;
+    background: linear-gradient(to top, rgba(20,18,16,.62), rgba(20,18,16,0));
+  }
+  .overlay p { color: #fff; text-transform: uppercase; letter-spacing: .08em; font-size: clamp(15px, 2.2vw, 24px); font-weight: 400; max-width: 34ch; text-wrap: balance; }
+  .more { text-align: center; margin-top: 8px; }
+  .intro { max-width: 640px; margin: 0 auto; text-align: center; }
+  .intro p { font-size: 18px; color: #444; }
+  .intro .link { display: inline-block; margin-top: 14px; color: var(--muted); text-decoration: none; text-transform: uppercase; font-size: 14px; letter-spacing: .06em; }
+  .intro .link:hover { color: var(--ink); }
+</style>
