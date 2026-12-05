@@ -1,13 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import site from '../data/site.json';
+import { hasWhatsApp as hasWa, waLink } from '../lib/contact';
 
 const igUrl = `https://instagram.com/${site.instagram}`;
 const telHref = `tel:${site.phone.replace(/\s/g, '')}`;
-const hasWa = site.whatsapp && !site.whatsapp.includes('X');
 const rows = [
   { label: 'Telefon', text: site.phone, href: telHref },
-  hasWa ? { label: 'WhatsApp', text: 'Mesaj gönder', href: `https://wa.me/${site.whatsapp}`, ext: true } : null,
+  hasWa ? { label: 'WhatsApp', text: 'Mesaj gönder', href: waLink()!, ext: true } : null,
   { label: 'Instagram', text: `@${site.instagram}`, href: igUrl, ext: true },
   site.email ? { label: 'E-posta', text: site.email, href: `mailto:${site.email}` } : null,
 ].filter(Boolean) as { label: string; text: string; href: string; ext?: boolean }[];

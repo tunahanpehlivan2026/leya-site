@@ -13,7 +13,7 @@ interface Props {
 const { title, description = site.tagline } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} — Resimler`;
 
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const path = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/\/$/, '') || '/';
 const nav = [
   { href: '/', label: 'Ana Sayfa', match: (p: string) => p === '/' },
   { href: '/eserler', label: 'Eserler', match: (p: string) => p.startsWith('/eser') },

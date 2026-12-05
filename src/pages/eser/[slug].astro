@@ -3,6 +3,8 @@ import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { getWorks, upperTr } from '../../lib/works';
 import site from '../../data/site.json';
+import { waLink } from '../../lib/contact';
+import WaIcon from '../../components/WaIcon.astro';
 
 export async function getStaticPaths() {
   const works = await getWorks();
@@ -23,8 +25,7 @@ const rows = [
   ['Yıl', d.year],
 ].filter(([, v]) => v);
 
-const msg = encodeURIComponent(`Merhaba, "${d.title}" eseri hakkında bilgi almak istiyorum.`);
-const waUrl = site.whatsapp && !site.whatsapp.includes('X') ? `https://wa.me/${site.whatsapp}?text=${msg}` : null;
+const waUrl = waLink(d.title);
 const igUrl = `https://instagram.com/${site.instagram}`;
 ---
 
@@ -52,7 +53,7 @@ const igUrl = `https://instagram.com/${site.instagram}`;
       <div class="cta">
         {
           waUrl ? (
-            <a class="btn dark" href={waUrl} target="_blank" rel="noopener">Bu eser hakkında bilgi al</a>
+            <a class="btn wa-btn" href={waUrl} target="_blank" rel="noopener"><WaIcon size={18} /> WhatsApp'tan bilgi al</a>
           ) : (
             <a class="btn dark" href={igUrl} target="_blank" rel="noopener">Bu eser hakkında bilgi al</a>
           )

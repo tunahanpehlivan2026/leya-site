@@ -64,7 +64,6 @@ main { padding-top: clamp(24px, 4vw, 44px); }
 .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
 @media (max-width: 1000px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 700px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.card { text-decoration: none; display: block; }
 .card .frame {
   aspect-ratio: 2 / 3; background: var(--tile); display: grid; place-items: center;
   padding: 12%; overflow: hidden;
@@ -74,8 +73,16 @@ main { padding-top: clamp(24px, 4vw, 44px); }
   box-shadow: 0 2px 4px rgba(0,0,0,.12), 0 14px 26px -12px rgba(0,0,0,.35);
   transition: transform .5s ease;
 }
-.card:hover .frame img { transform: scale(1.04); }
-.card .name { text-align: center; text-transform: uppercase; color: #555; font-size: 14px; letter-spacing: .04em; margin: 14px 0 22px; }
+.card .frame:hover img { transform: scale(1.04); }
+.card { display: flex; flex-direction: column; align-items: center; margin-bottom: 22px; }
+.card .frame { width: 100%; }
+.card .name { text-align: center; text-transform: uppercase; color: #555; font-size: 14px; letter-spacing: .04em; margin-top: 14px; text-decoration: none; }
+.card .name:hover { color: var(--ink); }
+.card .wa {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; min-height: 36px; padding: 4px 10px;
+  color: #1f8f4e; font-size: 13px; text-decoration: none; border-radius: 999px;
+}
+.card .wa:hover { background: #e9f6ee; }
 .card .sold { display: block; font-size: 11px; letter-spacing: .12em; color: #a0522d; margin-top: 2px; }
 
 .section-title { text-align: center; text-transform: uppercase; font-weight: 400; font-size: 15px; letter-spacing: .18em; color: var(--muted); margin: clamp(40px, 6vw, 72px) 0 clamp(20px, 3vw, 32px); }
@@ -89,3 +96,5 @@ main { padding-top: clamp(24px, 4vw, 44px); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 .card[hidden] { display: none; }
+.btn.wa-btn { background: #1f8f4e; border-color: #1f8f4e; color: #fff; }
+.btn.wa-btn:hover { background: #176f3c; border-color: #176f3c; color: #fff; }

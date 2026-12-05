@@ -1,12 +1,15 @@
 ---
 import { Image } from 'astro:assets';
 import { upperTr, type Work } from '../lib/works';
+import { waLink } from '../lib/contact';
+import WaIcon from './WaIcon.astro';
 interface Props { work: Work; eager?: boolean }
 const { work, eager = false } = Astro.props;
+const wa = work.data.sold ? null : waLink(work.data.title);
 ---
 
-<a class="card" href={`/eser/${work.id}`} data-sold={work.data.sold ? 'true' : 'false'}>
-  <div class="frame">
+<div class="card" data-sold={work.data.sold ? 'true' : 'false'}>
+  <a class="frame" href={`/eser/${work.id}`} aria-label={work.data.title}>
     <Image
       src={work.data.image}
       alt={work.data.title}
@@ -14,9 +17,16 @@ const { work, eager = false } = Astro.props;
       sizes="(max-width: 700px) 40vw, (max-width: 1000px) 28vw, 22vw"
       loading={eager ? 'eager' : 'lazy'}
     />
-  </div>
-  <p class="name">
+  </a>
+  <a class="name" href={`/eser/${work.id}`}>
     {upperTr(work.data.title)}
     {work.data.sold && <span class="sold">SATILDI</span>}
-  </p>
-</a>
+  </a>
+  {
+    wa && (
+      <a class="wa" href={wa} target="_blank" rel="noopener">
+        <WaIcon /> Bilgi al
+      </a>
+    )
+  }
+</div>
