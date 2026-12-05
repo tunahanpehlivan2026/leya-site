@@ -1,0 +1,36 @@
+# Pages CMS ayarı — https://app.pagescms.org
+media:
+  input: src/assets/eserler
+  output: ../../assets/eserler
+
+content:
+  - name: eserler
+    label: Eserler
+    type: collection
+    path: src/content/eserler
+    view:
+      fields: [title, year, sold]
+      primary: title
+      sort: [order, title]
+    fields:
+      - { name: title, label: Eser adı, type: string, required: true }
+      - { name: image, label: Görsel, type: image, required: true }
+      - { name: year, label: Yıl, type: number }
+      - { name: technique, label: Teknik, type: string, default: "Tuval üzerine akrilik" }
+      - { name: size, label: Boyut (ör. 50x70 cm), type: string }
+      - { name: order, label: Sıra (küçük olan önce), type: number, default: 100 }
+      - { name: sold, label: Satıldı, type: boolean, default: false }
+
+  - name: site
+    label: Site bilgileri
+    type: file
+    path: src/data/site.json
+    format: json
+    fields:
+      - { name: name, label: İsim, type: string }
+      - { name: tagline, label: Alt başlık, type: string }
+      - { name: about, label: Hakkında, type: text }
+      - { name: phone, label: Telefon, type: string }
+      - { name: whatsapp, label: "WhatsApp (905XXXXXXXXX)", type: string }
+      - { name: email, label: E-posta, type: string }
+      - { name: instagram, label: Instagram kullanıcı adı, type: string }
